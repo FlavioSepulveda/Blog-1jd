@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitArcade da Turma — Jogos no GitHub</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    .hero-glow {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(168, 85, 247, 0.18), transparent 40%),
+        #090d16;
+    }
+
+    /* Animações garantidas via CSS nativo */
+    @keyframes floatAnim {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes fadeUpAnim {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .anim-float {
+      animation: floatAnim 4s ease-in-out infinite;
+    }
+
+    .anim-card {
+      animation: fadeUpAnim 0.5s ease-out both;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 20px 35px -15px rgba(56, 189, 248, 0.3);
+    }
+
+    .game-card:hover .game-icon {
+      transform: scale(1.15) rotate(-4deg);
+    }
+
+    .game-icon {
+      transition: transform 0.3s ease;
+    }
+
+    .modal-content {
+      background-color: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark sticky-top border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="container py-1">
+      <a class="navbar-brand flex items-center gap-2 font-bold tracking-tight text-white" href="#">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-purple-600 text-white shadow-lg">
+          <i class="bi bi-controller"></i>
+        </span>
+        <span>GitArcade <span class="text-sky-400">da Turma</span></span>
+      </a>
+      <span class="badge rounded-pill text-bg-dark border border-slate-700 px-3 py-2 text-xs text-slate-300">
+        <i class="bi bi-github me-1"></i> Projetos no GitHub Pages
+      </span>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-glow border-b border-slate-800/80 py-12 md:py-16">
+    <div class="container text-center">
+      <div class="inline-block anim-float text-5xl mb-3">🕹️</div>
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-3 bg-gradient-to-r from-sky-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+        Mostra de Jogos dos Alunos
+      </h1>
+      <p class="text-slate-400 max-w-2xl mx-auto text-base md:text-lg mb-6">
+        Jogue diretamente pelo navegador ou explore os repositórios criados pela turma no GitHub.
+      </p>
+
+      <!-- Barra de Busca e Filtros -->
+      <div class="row justify-content-center g-3 max-w-4xl mx-auto">
+        <div class="col-12 col-md-6">
+          <div class="input-group shadow-sm">
+            <span class="input-group-text bg-slate-900 border-slate-700 text-slate-400">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="search"
+              id="searchInput"
+              class="form-control bg-slate-900 border-slate-700 text-white placeholder-slate-400 focus:shadow-none focus:border-sky-400"
+              placeholder="Buscar jogo, autor ou categoria..."
+            />
+          </div>
+        </div>
+        <div class="col-12 col-md-auto flex flex-wrap justify-content-center gap-2" id="categoryFilters">
+          <button class="btn btn-sm rounded-pill px-3 font-semibold bg-sky-500 text-slate-950 border-0 filter-btn active" data-cat="Todos">
+            Todos
+          </button>
+          <button class="btn btn-sm rounded-pill px-3 font-semibold bg-slate-800 text-slate-300 border-slate-700 filter-btn" data-cat="Ação">
+            Ação
+          </button>
+          <button class="btn btn-sm rounded-pill px-3 font-semibold bg-slate-800 text-slate-300 border-slate-700 filter-btn" data-cat="Estratégia">
+            Estratégia
+          </button>
+          <button class="btn btn-sm rounded-pill px-3 font-semibold bg-slate-800 text-slate-300 border-slate-700 filter-btn" data-cat="Palavras">
+            Palavras
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Grade de Jogos -->
+  <main class="container py-10 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="text-lg font-semibold text-slate-200 m-0">
+        <i class="bi bi-stars text-sky-400 me-1"></i> Jogos da Turma
+      </h2>
+      <span id="counterBadge" class="text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">
+        0 jogos
+      </span>
+    </div>
+
+    <div class="row g-4" id="gamesContainer"></div>
+  </main>
+
+  <!-- Modal Bootstrap para Jogar na Tela -->
+  <div class="modal fade" id="playModal" tabindex="-1" aria-labelledby="playModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content rounded-2xl overflow-hidden shadow-2xl">
+        <div class="modal-header border-slate-800 bg-slate-950 px-4 py-3">
+          <div>
+            <h5 class="modal-title font-bold text-white" id="playModalLabel">Título do Jogo</h5>
+            <small class="text-slate-400" id="playModalAuthor">Autor</small>
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info rounded-lg">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Abrir em nova aba
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+        </div>
+        <div class="modal-body p-0 bg-black">
+          <iframe id="gameIframe" class="w-100 border-0 block" style="height: 75vh;" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-6 text-center text-slate-400 text-sm">
+    <div class="container">
+      <p class="mb-0">Mostra Interativa da Turma • Projetos hospedados no GitHub</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const jogos = [
+      {
+        titulo: "Rascunho No Mercy",
+        aluno: "Turma / Flávio Sepúlveda",
+        categoria: "Ação",
+        icone: "🔥",
+        gradiente: "from-rose-600/30 to-orange-700/30",
+        descricao: "Desafio intenso sem trégua! Teste seus reflexos e habilidades neste protótipo da turma.",
+        playUrl: "https://flaviosepulveda.github.io/rascunho-no-mercy/",
+        repoUrl: "https://github.com/flaviosepulveda/rascunho-no-mercy"
+      },
+      {
+        titulo: "TTSG",
+        aluno: "Turma / Flávio Sepúlveda",
+        categoria: "Ação",
+        icone: "🎮",
+        gradiente: "from-sky-600/30 to-indigo-700/30",
+        descricao: "Projeto interativo desenvolvido para web e hospedado no GitHub Pages.",
+        playUrl: "https://flaviosepulveda.github.io/ttsg/",
+        repoUrl: "https://github.com/flaviosepulveda/ttsg"
+      },
+      {
+        titulo: "Dados de Guerra",
+        aluno: "Turma / Flávio Sepúlveda",
+        categoria: "Estratégia",
+        icone: "🎲",
+        gradiente: "from-amber-600/30 to-red-700/30",
+        descricao: "Batalha tática baseada em rolagens de dados e decisões estratégicas.",
+        playUrl: "https://flaviosepulveda.github.io/dados-guerra/",
+        repoUrl: "https://github.com/flaviosepulveda/dados-guerra"
+      },
+      {
+        titulo: "Termo THE",
+        aluno: "Turma / Flávio Sepúlveda",
+        categoria: "Palavras",
+        icone: "🔤",
+        gradiente: "from-emerald-600/30 to-teal-700/30",
+        descricao: "Jogo de adivinhação de palavras inspirado no Termo, com temática especial.",
+        playUrl: "https://flaviosepulveda.github.io/termo-the/",
+        repoUrl: "https://github.com/flaviosepulveda/termo-the"
+      }
+    ];
+
+    const gamesContainer = document.getElementById("gamesContainer");
+    const searchInput = document.getElementById("searchInput");
+    const counterBadge = document.getElementById("counterBadge");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    const playModalEl = document.getElementById("playModal");
+    const playModal = new bootstrap.Modal(playModalEl);
+    const playModalLabel = document.getElementById("playModalLabel");
+    const playModalAuthor = document.getElementById("playModalAuthor");
+    const modalExternalLink = document.getElementById("modalExternalLink");
+    const gameIframe = document.getElementById("gameIframe");
+
+    let categoriaAtual = "Todos";
+
+    function renderizarJogos() {
+      const busca = searchInput.value.trim().toLowerCase();
+
+      const filtrados = jogos.filter((jogo) => {
+        const matchCat = categoriaAtual === "Todos" || jogo.categoria === categoriaAtual;
+        const matchBusca =
+          jogo.titulo.toLowerCase().includes(busca) ||
+          jogo.aluno.toLowerCase().includes(busca) ||
+          jogo.categoria.toLowerCase().includes(busca) ||
+          jogo.descricao.toLowerCase().includes(busca);
+        return matchCat && matchBusca;
+      });
+
+      counterBadge.textContent = `${filtrados.length} ${filtrados.length === 1 ? "jogo" : "jogos"}`;
+
+      if (filtrados.length === 0) {
+        gamesContainer.innerHTML = `
+          <div class="col-12 text-center py-12">
+            <div class="text-4xl mb-2">🔍</div>
+            <p class="text-slate-400">Nenhum jogo encontrado para essa busca.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gamesContainer.innerHTML = filtrados
+        .map(
+          (jogo, index) => `
+          <div class="col-12 col-md-6 col-lg-3 anim-card" style="animation-delay: ${index * 80}ms;">
+            <article class="game-card rounded-2xl h-100 d-flex flex-column overflow-hidden">
+              <div class="h-36 bg-gradient-to-br ${jogo.gradiente} position-relative flex items-center justify-center border-b border-slate-800/80">
+                <span class="game-icon text-5xl select-none">${jogo.icone}</span>
+                <span class="position-absolute top-3 start-3 badge rounded-pill bg-slate-950/80 text-sky-400 border border-slate-700/80 px-2.5 py-1 text-xs">
+                  ${jogo.categoria}
+                </span>
+              </div>
+
+              <div class="p-4 d-flex flex-column flex-grow-1">
+                <h3 class="text-lg font-bold text-white mb-1">${jogo.titulo}</h3>
+                <p class="text-xs text-sky-400 font-medium mb-2">
+                  <i class="bi bi-person-badge me-1"></i> ${jogo.aluno}
+                </p>
+                <p class="text-sm text-slate-400 mb-4 flex-grow-1">
+                  ${jogo.descricao}
+                </p>
+
+                <div class="d-flex gap-2 mt-auto">
+                  <button
+                    type="button"
+                    class="btn btn-sm flex-grow-1 rounded-xl font-semibold bg-gradient-to-r from-sky-500 to-indigo-500 text-white border-0 py-2 hover:opacity-95 transition"
+                    onclick="abrirJogoModal(${jogos.indexOf(jogo)})"
+                  >
+                    <i class="bi bi-play-fill me-1"></i> Jogar
+                  </button>
+                  <a
+                    href="${jogo.repoUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-sm btn-outline-light rounded-xl px-3 py-2 border-slate-700 text-slate-200 hover:bg-slate-800"
+                    title="Ver repositório no GitHub"
+                  >
+                    <i class="bi bi-github"></i>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function abrirJogoModal(indice) {
+      const jogo = jogos[indice];
+      playModalLabel.textContent = jogo.titulo;
+      playModalAuthor.textContent = `${jogo.aluno} • ${jogo.categoria}`;
+      modalExternalLink.href = jogo.playUrl;
+      gameIframe.src = jogo.playUrl;
+      playModal.show();
+    }
+
+    playModalEl.addEventListener("hidden.bs.modal", () => {
+      gameIframe.src = "";
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => {
+          b.classList.remove("bg-sky-500", "text-slate-950", "active");
+          b.classList.add("bg-slate-800", "text-slate-300");
+        });
+        btn.classList.remove("bg-slate-800", "text-slate-300");
+        btn.classList.add("bg-sky-500", "text-slate-950", "active");
+
+        categoriaAtual = btn.dataset.cat;
+        renderizarJogos();
+      });
+    });
+
+    searchInput.addEventListener("input", renderizarJogos);
+
+    renderizarJogos();
+  </script>
+</body>
+</html>
